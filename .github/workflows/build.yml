@@ -50,11 +50,11 @@ jobs:
             cargo horizon-mod check
           fi
 
-      - name: Run unit tests
-        run: cargo test --lib
-
       - name: Build WebAssembly .hmod
         run: cargo horizon-mod build --wasm
+
+      - name: Run unit tests
+        run: cargo test --lib
 
       - name: Verify finished .hmod artifact
         run: |

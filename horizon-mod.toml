@@ -1,7 +1,7 @@
 id = "shulkerboxtooltip"
 name = "Shulker Box Tooltip"
-version = "1.0.0"
-description = "Preview shulker box and container item contents in hover tooltips."
+version = "1.0.1"
+description = "See what's inside your shulker boxes and containers right from the hover tooltip."
 authors = ["ExwrLOL"]
 license = "MIT"
 api = "0.2"
