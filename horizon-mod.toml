@@ -1,0 +1,13 @@
+id = "shulkerboxtooltip"
+name = "Shulker Box Tooltip"
+version = "1.0.0"
+description = "Preview shulker box and container item contents in hover tooltips."
+authors = ["ExwrLOL"]
+license = "MIT"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "59659920474c04bc86ec8398f2047cf1ce14e12605bb50ef1881de152d7aedcb6b6f4e374a15b54a0fcf06a3cde2388c7bb735fa0b8d96bd5fa806eab323f36d"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

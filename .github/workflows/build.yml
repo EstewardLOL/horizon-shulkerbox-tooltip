@@ -1,0 +1,79 @@
+name: Build WASM .hmod
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  HORIZON_REV: c666da0ce8ba97d5542e9d321d40f9df10455e29
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: shulkerboxtooltip-wasm-${{ env.HORIZON_REV }}
+
+      - name: Cache cargo-horizon-mod
+        id: cache-tool
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/cargo-horizon-mod
+          key: cargo-horizon-mod-${{ runner.os }}-${{ env.HORIZON_REV }}
+
+      - name: Install cargo-horizon-mod
+        if: steps.cache-tool.outputs.cache-hit != 'true'
+        run: cargo install --locked --git https://github.com/horizon-rust/horizon --rev "${HORIZON_REV}" cargo-horizon-mod
+
+      - name: Cache Horizon Mod SDK
+        uses: actions/cache@v4
+        with:
+          path: .horizon/sdk
+          key: horizon-sdk-${{ runner.os }}-${{ env.HORIZON_REV }}
+
+      - name: Pre-build check (skip if [wasm] already written)
+        run: |
+          if grep -q '^\[wasm\]' horizon-mod.toml; then
+            echo "Skipping pre-build check: [wasm] table already present in horizon-mod.toml"
+          else
+            cargo horizon-mod check
+          fi
+
+      - name: Run unit tests
+        run: cargo test --lib
+
+      - name: Build WebAssembly .hmod
+        run: cargo horizon-mod build --wasm
+
+      - name: Verify finished .hmod artifact
+        run: |
+          shopt -s nullglob
+          hmods=(target/horizon-mod/*.hmod)
+          if [ "${#hmods[@]}" -eq 0 ]; then
+            echo "ERROR: No .hmod file found in target/horizon-mod/"
+            ls -la target/horizon-mod/ || true
+            exit 1
+          fi
+          for hmod in "${hmods[@]}"; do
+            echo "Checking $hmod"
+            cargo horizon-mod check "$hmod"
+          done
+
+      - name: Upload .hmod artifact
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shulkerboxtooltip-hmod
+          path: target/horizon-mod/*.hmod
+          if-no-files-found: error
